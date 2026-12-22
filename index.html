@@ -229,7 +229,119 @@ input[type=range]:disabled{opacity:.4}
   .expanded .seek{align-self:end}
   .expanded .volume{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ================= Animasyonlar ================= */
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.3) rotate(-45deg)}65%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+@keyframes wiggle{20%{transform:rotate(-18deg)}45%{transform:rotate(16deg)}70%{transform:rotate(-8deg)}}
+@keyframes turn{from{transform:rotate(-360deg) scale(.6)}to{transform:none}}
+@keyframes ring{from{transform:scale(1);opacity:.85}to{transform:scale(1.55);opacity:0}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes drift{from{transform:translate(-20%,-15%) scale(1)}to{transform:translate(35%,30%) scale(1.3)}}
+@keyframes wave{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+@keyframes float{0%{opacity:0;transform:translateY(0) rotate(-14deg) scale(.6)}15%{opacity:.85}100%{opacity:0;transform:translateY(-40vh) rotate(26deg) scale(1.25)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+@keyframes hop{50%{transform:translateY(-4px) rotate(-6deg)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes sheetIn{from{transform:translateY(40px) scale(.9);opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes sheetOut{to{transform:translateY(20px) scale(.92);opacity:0}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-30px) scale(.85)}}
+@keyframes miniIn{from{transform:translateY(120%);opacity:0}}
+@keyframes splashLogo{from{transform:scale(0) rotate(-180deg)}70%{transform:scale(1.18) rotate(8deg)}to{transform:none}}
+@keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.15)}}
+
+/* açılış ekranı */
+.splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:var(--bg);pointer-events:none;font-size:22px;font-weight:800;animation:splashOut .35s ease-in .75s forwards}
+.splash .logo{width:84px;height:84px;border-radius:24px;background:var(--accent);color:#06140b;display:grid;place-items:center;
+  animation:splashLogo .65s cubic-bezier(.2,.9,.3,1.2) both}
+.splash .logo svg{width:48px;height:48px}
+.splash b{animation:rise .5s .25s both}
+
+/* dokunma tepkileri */
+.row{transition:background .2s,transform .18s cubic-bezier(.2,.9,.3,1.6)}
+.row:active{transform:scale(.97)}
+.btn,.icon,.option,.nav-item,.title-btn{transition:transform .2s cubic-bezier(.2,.9,.3,1.8),background .2s,color .2s,filter .2s}
+.btn:active:not(:disabled),.icon:active:not(:disabled),.controls .play:active:not(:disabled){transform:scale(.84)}
+.option:active,.title-btn:active{transform:scale(.96)}
+.nav-item:hover{transform:translateX(5px)}
+.ripple{position:fixed;width:96px;height:96px;border-radius:50%;background:#fff;pointer-events:none;z-index:25;opacity:0}
+
+/* liste */
+.list.enter .row,.list.enter .empty{animation:rise .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--d,0ms) + var(--i,0) * 55ms)}
+.row .cover{transition:transform .35s cubic-bezier(.2,.9,.3,1.6)}
+.row:hover .cover{transform:scale(1.1) rotate(-3deg)}
+.empty>svg{animation:bob 2.6s ease-in-out infinite}
+.playing .brand .logo{animation:hop .8s ease-in-out infinite}
+
+/* düğmeler */
+.pop svg{animation:pop .45s ease-out}
+.wiggle svg{animation:wiggle .55s ease-in-out}
+.turn svg{animation:turn .6s cubic-bezier(.2,.9,.3,1.2)}
+.playing .controls .play::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:ring 1.5s ease-out infinite}
+
+/* pencereler ve bildirim */
+.overlay{animation:fadeIn .25s both}
+.sheet{animation:sheetIn .4s cubic-bezier(.2,.9,.3,1.25) both}
+.overlay.closing{animation:fadeOut .22s ease-in forwards;pointer-events:none}
+.overlay.closing .sheet{animation:sheetOut .2s ease-in forwards}
+.sheet-body>*{animation:rise .35s ease-out both;animation-delay:.3s}
+.sheet-body>:nth-child(1){animation-delay:.05s}
+.sheet-body>:nth-child(2){animation-delay:.1s}
+.sheet-body>:nth-child(3){animation-delay:.15s}
+.sheet-body>:nth-child(4){animation-delay:.2s}
+.sheet-body>:nth-child(5){animation-delay:.25s}
+.option[aria-checked=true] .check{animation:pop .4s ease-out}
+.toast{animation:toastIn .35s cubic-bezier(.2,.9,.3,1.4)}
+
+/* arka planda süzülen ışık */
+.main{position:relative;isolation:isolate;overflow:hidden;overflow:clip}
+.main::before{content:"";position:absolute;z-index:-1;left:0;top:-220px;width:420px;height:420px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(34,208,106,.22),transparent 65%);animation:drift 9s ease-in-out infinite alternate}
+.wave,.notes{display:none}
+@media (max-width:760px), (max-height:500px){.player{overflow:hidden;overflow:clip}}
+
+@media (max-width:760px), (max-height:500px){
+  .sheet{animation-name:sheetUp;animation-timing-function:cubic-bezier(.2,.9,.25,1)}
+  .overlay.closing .sheet{animation-name:sheetDown}
+  .player{transition:background-color .6s}
+  .player:not(.idle):not(.expanded){animation:miniIn .45s cubic-bezier(.2,.9,.3,1.2)}
+
+  .player.expanded::before,.player.expanded::after{content:"";position:absolute;z-index:-1;width:90vmax;height:90vmax;border-radius:50%;pointer-events:none;
+    top:-30vmax;left:-35vmax;background:radial-gradient(circle,rgba(34,208,106,.24),transparent 62%);animation:drift 8s ease-in-out infinite alternate}
+  .player.expanded::after{top:35vh;left:-10vmax;background:radial-gradient(circle,rgba(255,255,255,.11),transparent 62%);
+    animation-duration:11s;animation-direction:alternate-reverse}
+
+  .expanded .now .cover{transform:scale(.82);transition:transform .55s cubic-bezier(.2,.9,.3,1.6)}
+  .playing .player.expanded .now .cover{transform:scale(1);animation:breathe 2.8s ease-in-out .55s infinite}
+
+  .expanded .wave{display:flex;align-items:center;justify-content:center;gap:3px;height:28px;flex:none}
+  .wave i{width:4px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.15);transition:transform .3s}
+  .playing .wave i{animation:wave .6s ease-in-out infinite alternate}
+
+  .playing .player.expanded .notes{display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .notes svg{position:absolute;top:56%;left:5%;color:var(--accent);opacity:0;animation:float 3.6s linear infinite}
+  .notes svg:nth-child(2){left:90%;animation-delay:.6s;width:26px;height:26px}
+  .notes svg:nth-child(3){left:12%;animation-delay:1.3s;width:15px;height:15px}
+  .notes svg:nth-child(4){left:83%;animation-delay:1.9s;width:17px;height:17px}
+  .notes svg:nth-child(5){left:2%;animation-delay:2.5s;width:24px;height:24px}
+  .notes svg:nth-child(6){left:93%;animation-delay:3.1s}
+}
+@media (max-width:760px) and (max-height:720px){
+  .expanded .wave{display:none}
+  .expanded .now{gap:14px}
+  .expanded .now .cover{width:min(100%,38vh)}
+}
+@media (max-height:500px){
+  .expanded .wave{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .splash,.notes,.wave{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -253,6 +365,8 @@ input[type=range]:disabled{opacity:.4}
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h13v2H3zm0 5h13v2H3zm0 5h9v2H3zm15-5v6.2a2.8 2.8 0 1 0 1.5 2.5V13H23v-2z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
 </svg>
+
+<div class="splash" id="splash" aria-hidden="true"><span class="logo"><svg><use href="#i-note"/></svg></span><b>Müzik Kutum</b></div>
 
 <div class="app" id="app">
   <aside class="sidebar">
@@ -284,6 +398,8 @@ input[type=range]:disabled{opacity:.4}
       <div class="cover" id="npCover"><svg><use href="#i-note"/></svg></div>
       <div class="meta"><b id="npTitle">Şarkı seçilmedi</b><span id="npArtist"></span></div>
     </div>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="notes" aria-hidden="true"><svg><use href="#i-note"/></svg><svg><use href="#i-note"/></svg><svg><use href="#i-note"/></svg><svg><use href="#i-note"/></svg><svg><use href="#i-note"/></svg><svg><use href="#i-note"/></svg></div>
     <div class="controls">
       <button class="icon" id="shuffleBtn" aria-label="Karıştır" title="Karıştır"><svg><use href="#i-shuffle"/></svg></button>
       <button class="icon" id="prevBtn" aria-label="Önceki" title="Önceki"><svg><use href="#i-prev"/></svg></button>
@@ -349,6 +465,23 @@ function toast(msg, ms = 2600) {
   t.hidden = false;
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motion = () => !motionQuery.matches;
+// Bir CSS animasyon sınıfını baştan oynatır
+function replay(node, name) {
+  node.classList.remove(name);
+  void node.offsetWidth;
+  node.classList.add(name);
+}
+let listTimer;
+function animateList(delay = 0) {
+  const list = $('list');
+  list.style.setProperty('--d', delay + 'ms');
+  replay(list, 'enter');
+  clearTimeout(listTimer);
+  listTimer = setTimeout(() => list.classList.remove('enter'), delay + 1300);
 }
 
 /* ================= Depolama (IndexedDB) ================= */
@@ -724,6 +857,7 @@ function preloadNeighbors() {
 }
 
 /* ================= Oynatma ================= */
+let slideDir = 1;
 let loadToken = 0, pendingSeek = 0, errorCount = 0, wantPlay = false;
 
 function safePlay() {
@@ -768,6 +902,7 @@ function togglePlay() {
   if (audio.paused) safePlay(); else pause();
 }
 function next(automatic = false) {
+  slideDir = 1;
   const id = neighbor(1, automatic);
   if (id === null) { wantPlay = false; audio.pause(); audio.currentTime = 0; return; }
   if (id === currentId) restart(); else load(id);
@@ -775,6 +910,7 @@ function next(automatic = false) {
 function prev() {
   if (!currentId) return;
   if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+  slideDir = -1;
   const id = neighbor(-1, false);
   if (id === null || id === currentId) audio.currentTime = 0;
   else load(id, !audio.paused);
@@ -905,14 +1041,14 @@ function renderList() {
     return;
   }
 
-  box.replaceChildren(...shown.map(song => {
+  box.replaceChildren(...shown.map((song, index) => {
     const cover = coverNode(song);
     cover.append(el('div', { class: 'eq' }, el('i'), el('i'), el('i')));
     const activate = () => {
       if (song.id === currentId && queueSource === view) togglePlay();
       else playFrom(view, song.id);
     };
-    return el('div', {
+    const row = el('div', {
         class: 'row' + (song.id === currentId ? ' current' : ''), 'data-id': song.id, tabindex: '0',
         onclick: activate,
         onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') activate(); }
@@ -923,6 +1059,8 @@ function renderList() {
       el('button', { class: 'icon', 'aria-label': 'Seçenekler: ' + song.title,
         onclick: e => { e.stopPropagation(); songMenu(song); } }, icon('more'))
     );
+    row.style.setProperty('--i', Math.min(index, 12));
+    return row;
   }));
 }
 
@@ -932,10 +1070,13 @@ function setView(id) {
   $('search').value = '';
   $('top').classList.remove('searching');
   render();
+  animateList();
+  if (motion()) $('title').animate([{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], { duration: 350, easing: 'ease-out' });
   $('list').scrollTop = 0;
   save();
 }
 
+let shownId = null;
 function updateNowPlaying() {
   const s = songs.get(currentId);
   $('npTitle').textContent = s ? s.title : 'Şarkı seçilmedi';
@@ -947,6 +1088,14 @@ function updateNowPlaying() {
   document.querySelectorAll('.row').forEach(r => r.classList.toggle('current', r.dataset.id === currentId));
   setMetadata();
   setTint(s && s.cover);
+  if (s && motion() && shownId !== currentId) {
+    for (const node of [$('npCover'), $('now').querySelector('.meta')]) {
+      node.animate([{ opacity: 0, translate: `${70 * slideDir}px 0` }, { opacity: 1, translate: '0 0' }],
+        { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+    }
+    slideDir = 1;
+  }
+  shownId = currentId;
   if (!s) setExpanded(false);
 }
 
@@ -970,18 +1119,34 @@ function setTint(src) {
 
 /* ---- Tam ekran çalar (telefon) ---- */
 const compact = window.matchMedia('(max-width:760px), (max-height:500px)');
+let closing = null;
 function setExpanded(on) {
+  const player = $('player');
   const open = on && !!currentId && compact.matches;
-  $('player').classList.toggle('expanded', open);
+  const wasOpen = player.classList.contains('expanded') && !closing;
+  if (closing) { closing.cancel(); closing = null; }
+  if (open) {
+    player.classList.add('expanded');
+    if (!wasOpen && motion()) player.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }],
+      { duration: 480, easing: 'cubic-bezier(.2,.9,.25,1.05)' });
+  } else if (wasOpen && currentId && compact.matches && motion()) {
+    const anim = closing = player.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }],
+      { duration: 280, easing: 'ease-in', fill: 'forwards' });
+    anim.onfinish = () => { player.classList.remove('expanded'); anim.cancel(); closing = null; };
+  } else player.classList.remove('expanded');
   document.querySelector('.main').inert = open;
   const now = $('now');
   if (compact.matches && !open) {
     now.setAttribute('role', 'button'); now.setAttribute('tabindex', '0'); now.setAttribute('aria-label', 'Çaları büyüt');
-  } else ['role', 'tabindex', 'aria-label'].forEach(a => now.removeAttribute(a));
+  } else ['role', 'tabindex', 'aria-label'].forEach(n => now.removeAttribute(n));
 }
 function updatePlayState() {
   const playing = !audio.paused && !audio.ended;
-  $('playIcon').setAttribute('href', playing ? '#i-pause' : '#i-play');
+  const iconHref = playing ? '#i-pause' : '#i-play';
+  if ($('playIcon').getAttribute('href') !== iconHref) {
+    $('playIcon').setAttribute('href', iconHref);
+    replay($('playBtn'), 'pop');
+  }
   $('playBtn').setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
   $('app').classList.toggle('playing', playing);
   if (media) media.playbackState = currentId ? (playing ? 'playing' : 'paused') : 'none';
@@ -1014,7 +1179,9 @@ function openSheet(title, body, buttons = [{ label: 'Kapat' }]) {
   const previous = document.activeElement;
   const overlay = el('div', { class: 'overlay' });
   const close = () => {
-    overlay.remove();
+    overlay.classList.add('closing');
+    overlay.inert = true;
+    setTimeout(() => overlay.remove(), motion() ? 220 : 0);
     closeSheet = () => {};
     if (previous && previous.isConnected) previous.focus({ preventScroll: true });
   };
@@ -1115,6 +1282,9 @@ function songMenu(song) {
 async function deleteSong(id) {
   try { await Store.removeSong(id); }
   catch (e) { toast('Şarkı silinemedi'); return; }
+  const row = document.querySelector(`.row[data-id="${id}"]`);
+  if (row && motion()) await row.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '-100% 0' }],
+    { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
   songs.delete(id);
   for (const list of playlists) {
     if (list.songIds.includes(id)) {
@@ -1193,6 +1363,7 @@ async function importFiles(files, targetId) {
   }
   refreshQueue();
   render();
+  animateList();
   const parts = [`${added} şarkı eklendi`];
   if (duplicate) parts.push(`${duplicate} zaten vardı`);
   if (failed) parts.push(`${failed} dosya desteklenmiyor veya okunamadı`);
@@ -1220,6 +1391,32 @@ $('now').addEventListener('keydown', e => {
 });
 $('collapseBtn').addEventListener('click', () => setExpanded(false));
 compact.addEventListener('change', () => setExpanded(false));
+
+// Tam ekranda aşağı kaydır: kapat. Sağa/sola kaydır: önceki/sonraki.
+let touch = null;
+$('player').addEventListener('touchstart', e => {
+  touch = $('player').classList.contains('expanded') && e.target.tagName !== 'INPUT'
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+$('player').addEventListener('touchend', e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+  touch = null;
+  if (dy > 90 && dy > Math.abs(dx)) setExpanded(false);
+  else if (dx < -70 && Math.abs(dx) > Math.abs(dy)) next(false);
+  else if (dx > 70 && Math.abs(dx) > Math.abs(dy)) { audio.currentTime = 0; prev(); }
+}, { passive: true });
+
+// Dokunulan yerde dalga efekti
+document.addEventListener('pointerdown', e => {
+  if (!motion() || !e.target.closest('button, .row')) return;
+  const dot = el('span', { class: 'ripple' });
+  dot.style.left = e.clientX + 'px';
+  dot.style.top = e.clientY + 'px';
+  document.body.append(dot);
+  dot.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: .28 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }],
+    { duration: 520, easing: 'ease-out' }).onfinish = () => dot.remove();
+});
 $('addBtn').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 $('search').addEventListener('input', renderList);
@@ -1230,11 +1427,13 @@ $('shuffleBtn').addEventListener('click', () => {
   shuffle = !shuffle;
   if (order.length || currentId) buildQueue(currentId);
   updateModes(); preloadNeighbors(); save();
+  replay($('shuffleBtn'), 'wiggle');
   toast(shuffle ? 'Karışık çalma açık' : 'Karışık çalma kapalı', 1400);
 });
 $('repeatBtn').addEventListener('click', () => {
   repeat = { off: 'all', all: 'one', one: 'off' }[repeat];
   updateModes(); preloadNeighbors(); save();
+  replay($('repeatBtn'), 'turn');
   toast($('repeatBtn').title, 1400);
 });
 
@@ -1297,9 +1496,9 @@ audio.addEventListener('error', () => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    if (document.querySelector('.overlay')) closeSheet(); else setExpanded(false);
+    if (document.querySelector('.overlay:not(.closing)')) closeSheet(); else setExpanded(false);
   }
-  if (e.code === 'Space' && !/^(INPUT|BUTTON)$/.test(e.target.tagName) && !document.querySelector('.overlay')) {
+  if (e.code === 'Space' && !/^(INPUT|BUTTON)$/.test(e.target.tagName) && !document.querySelector('.overlay:not(.closing)')) {
     e.preventDefault();
     togglePlay();
   }
@@ -1331,6 +1530,13 @@ async function init() {
   updateVolumeUI();
   updateModes();
   setExpanded(false);
+  for (let i = 0; i < 34; i++) {
+    const bar = el('i');
+    bar.style.animationDuration = (0.35 + Math.random() * 0.55) + 's';
+    bar.style.animationDelay = -Math.random() + 's';
+    $('wave').append(bar);
+  }
+  setTimeout(() => $('splash').remove(), 1300);
 
   const persistent = await Store.open();
   try {
@@ -1341,6 +1547,7 @@ async function init() {
 
   if (saved.view && playlistById(saved.view)) view = saved.view;
   render();
+  animateList(motion() ? 750 : 0);
   if (!persistent) toast('Depolama kapalı (gizli sekme olabilir): şarkılar kalıcı olmayacak', 6000);
 
   const last = saved.last;
